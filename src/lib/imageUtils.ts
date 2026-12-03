@@ -54,6 +54,56 @@ export function clearSketchCache(): void {
 }
 
 /**
+ * Compresses and resizes any browser-decodable image File into a JPEG data URL
+ * bounded to maxDim (default 1024px) and maxBytes (default 1.8 MB) so mobile
+ * camera photos always pass the 2 MB server limit cleanly.
+ */
+export async function compressImageFileToDataUrl(
+  file: File,
+  maxDim: number = DEFAULT_CANVAS_SIZE,
+  maxBytes: number = 1.8 * 1024 * 1024
+): Promise<string> {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await loadImageElement(objectUrl);
+    const naturalW = img.naturalWidth || img.width || maxDim;
+    const naturalH = img.naturalHeight || img.height || maxDim;
+    const scale = Math.min(1, maxDim / Math.max(naturalW, naturalH));
+    const targetW = Math.max(1, Math.round(naturalW * scale));
+    const targetH = Math.max(1, Math.round(naturalH * scale));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = targetW;
+    canvas.height = targetH;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      throw new Error("2D canvas context unavailable");
+    }
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, targetW, targetH);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, 0, 0, targetW, targetH);
+
+    const qualities = [0.88, 0.78, 0.68, 0.55];
+    for (const quality of qualities) {
+      const dataUrl = canvas.toDataURL("image/jpeg", quality);
+      const base64Len = dataUrl.length - (dataUrl.indexOf(",") + 1);
+      const approxBytes = Math.ceil((base64Len * 3) / 4);
+      if (approxBytes <= maxBytes) {
+        return dataUrl;
+      }
+    }
+
+    return canvas.toDataURL("image/jpeg", 0.5);
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+/**
  * Loads an image URL or data URL into an HTMLImageElement.
  */
 export function loadImageElement(src: string): Promise<HTMLImageElement> {

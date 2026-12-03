@@ -123,3 +123,19 @@
   - `npx tsc --noEmit`: 0 errores.
   - `npm.cmd run lint`: 0 errores (4 avisos preexistentes `@next/next/no-img-element`).
   - `npx next build --webpack`: 0 errores.
+
+## [QA-FIX-03] — 2026-12-03 — Banner Localizado, Botón de Imprimir Centrado en Niveles 2-3 y Compresión Automática de Fotos Pesadas
+- **Estado:** Aprobado (QA Gate OK).
+- **Bugs / Mejoras reportadas:**
+  1. Actualizar el banner superior a `CONCEPT DEMO By Edwin Trejo` adaptado a cada idioma (`es`/`en`/`ko`).
+  2. Ocultar el botón de voz activa en Niveles 2 y 3 dentro del Estudio y dejar centrado el botón de imprimir.
+  3. Evitar el error de archivo pesado al tomar o subir fotos de alta resolución desde celular.
+- **Causa raíz:** `handleFile` rechazaba archivos mayores a `2 MB` sin redimensionar/comprimir en cliente antes de procesarlos; el botón de voz se renderizaba en todos los niveles y `demoBanner` mantenía la descripción técnica anterior.
+- **Solución implementada:**
+  - Actualizado `app.demoBanner` en [src/lib/i18n.ts](file:///src/lib/i18n.ts) para `es` (`CONCEPT DEMO · Por Edwin Trejo`), `en` (`CONCEPT DEMO · By Edwin Trejo`) y `ko` (`CONCEPT DEMO · 제작 Edwin Trejo`).
+  - Condicionado el botón de voz en [src/components/SketchLabShell.tsx](file:///src/components/SketchLabShell.tsx) exclusivamente a `level === 1`, centrando el botón de impresión en Niveles 2 y 3.
+  - Implementado `compressImageFileToDataUrl` en [src/lib/imageUtils.ts](file:///src/lib/imageUtils.ts) (y límite `1024px` + JPEG `0.88` en `handleCaptureFrame`) para redimensionar y comprimir automáticamente cualquier foto de celular por debajo de `1.8 MB` antes de entrar al flujo de normalización y `/api/generate-sketch`.
+- **Pruebas realizadas:**
+  - `npx tsc --noEmit`: 0 errores.
+  - `npm.cmd run lint`: 0 errores (4 avisos preexistentes `@next/next/no-img-element`).
+  - `npx next build --webpack`: 0 errores.

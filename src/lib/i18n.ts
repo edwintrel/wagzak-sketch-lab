@@ -147,7 +147,7 @@ export const translations: Record<Locale, TranslationDict> = {
       title: "WAGZAK Sketch-Lab",
       subtitle: "Laboratorio STEAM de Dibujo y Color",
       tagline: "Tecnología divertida y sabrosa para explorar trazos y pigmentos",
-      demoBanner: "CONCEPT DEMO · Prototipo interactivo STEAM (Registro 1:1 + CIE Lab + Impresión 1 hoja)",
+      demoBanner: "CONCEPT DEMO · Por Edwin Trejo",
     },
     nav: {
       capture: "1. Captura",
@@ -299,7 +299,7 @@ export const translations: Record<Locale, TranslationDict> = {
       title: "WAGZAK Sketch-Lab",
       subtitle: "STEAM Drawing & Color Lab",
       tagline: "Playful, tactile tech to explore linework and pigments",
-      demoBanner: "CONCEPT DEMO · Interactive STEAM Prototype (1:1 Alignment + CIE Lab + 1-Page Print)",
+      demoBanner: "CONCEPT DEMO · By Edwin Trejo",
     },
     nav: {
       capture: "1. Capture",
@@ -451,7 +451,7 @@ export const translations: Record<Locale, TranslationDict> = {
       title: "WAGZAK 스케치 랩",
       subtitle: "STEAM 드로잉 및 색채 연구소",
       tagline: "선과 안료를 탐구하는 즐겁고 생생한 크리에이티브 기술",
-      demoBanner: "CONCEPT DEMO · 인터랙티브 STEAM 프로토타입 (1:1 정합 + CIE Lab + 1장 인쇄)",
+      demoBanner: "CONCEPT DEMO · 제작 Edwin Trejo",
     },
     nav: {
       capture: "1. 캡처",

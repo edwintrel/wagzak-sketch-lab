@@ -13,6 +13,7 @@ import PrintSheet from "@/components/PrintSheet";
 import { ColorAnalysisResult } from "@/lib/colorMath";
 import {
   alignSketchToSource,
+  compressImageFileToDataUrl,
   computeImageHash,
   generateLocalXdogSketch,
   getCachedSketch,
@@ -171,27 +172,25 @@ export default function SketchLabShell() {
     };
   }, [view, sourceUrl, level, activeSampleKey, buildSketchPipeline]);
 
-  const handleFile = (file: File) => {
+  const handleFile = async (file: File) => {
     setUploadError(null);
-    const allowed = ["image/jpeg", "image/png", "image/webp"];
-    if (!allowed.includes(file.type)) {
+    const isImageMime =
+      file.type.startsWith("image/") ||
+      /\.(jpe?g|png|webp|heic|heif|bmp|gif)$/i.test(file.name);
+    if (!isImageMime) {
       setUploadError(t.errors.invalidFileType);
       return;
     }
-    if (file.size > 2 * 1024 * 1024) {
-      setUploadError(t.errors.fileTooLarge);
-      return;
+
+    try {
+      const compressedDataUrl = await compressImageFileToDataUrl(file);
+      setActiveSampleKey(null);
+      setSourceUrl(compressedDataUrl);
+      setSourceName(file.name);
+      setView("level");
+    } catch {
+      setUploadError(t.errors.processingFailed);
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setActiveSampleKey(null);
-        setSourceUrl(reader.result);
-        setSourceName(file.name);
-        setView("level");
-      }
-    };
-    reader.readAsDataURL(file);
   };
 
   const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -272,14 +271,18 @@ export default function SketchLabShell() {
     const video = videoRef.current;
     if (!video || video.videoWidth === 0 || video.videoHeight === 0) return;
 
+    const scale = Math.min(
+      1,
+      1024 / Math.max(video.videoWidth, video.videoHeight)
+    );
     const canvas = document.createElement("canvas");
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
+    canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+    canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.88);
 
     closeCameraModal();
     setActiveSampleKey(null);
@@ -830,20 +833,26 @@ export default function SketchLabShell() {
                   </p>
                 </div>
 
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setVoiceEnabled((v) => !v)}
-                    className={`wagzak-btn flex-1 min-w-[130px] px-3 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer ${
-                      voiceEnabled ? "bg-[#34D399]" : "bg-[#E2E8F0]"
-                    }`}
-                  >
-                    {voiceEnabled ? t.actions.voiceOn : t.actions.voiceOff}
-                  </button>
+                <div className="flex flex-wrap justify-center gap-2">
+                  {level === 1 && (
+                    <button
+                      type="button"
+                      onClick={() => setVoiceEnabled((v) => !v)}
+                      className={`wagzak-btn flex-1 min-w-[130px] px-3 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer ${
+                        voiceEnabled ? "bg-[#34D399]" : "bg-[#E2E8F0]"
+                      }`}
+                    >
+                      {voiceEnabled ? t.actions.voiceOn : t.actions.voiceOff}
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => setView("print")}
-                    className="wagzak-btn flex-1 min-w-[130px] bg-[#F59E0B] px-3 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer"
+                    className={`wagzak-btn bg-[#F59E0B] px-5 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer ${
+                      level === 1
+                        ? "flex-1 min-w-[130px]"
+                        : "w-full max-w-[220px]"
+                    }`}
                   >
                     {t.actions.printSheet}
                   </button>
