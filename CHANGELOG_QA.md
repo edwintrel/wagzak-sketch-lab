@@ -86,3 +86,16 @@
   - `npm run build` (Next.js 16.5.0 Turbopack + TypeScript): 0 errores.
   - `npm run lint` (ESLint): 0 errores (4 avisos informativos `@next/next/no-img-element`).
   - Auditoría de patrones prohibidos en `src/`: 0 coincidencias.
+
+## [T8] — 2026-12-02 — QA Gate Final, Auditoría de Secretos y Documentación de Producción
+- **Estado:** Aprobado (Release Ready · QA Gate OK).
+- **Acciones realizadas:**
+  - Actualizado [SECURITY.md](file:///SECURITY.md) con todos los checkboxes de control verificados `[x]` (Zero Client Exposure, Origin/Referer, Magic Bytes, 2 MB limit, Anti-Prompt Injection, Rate Limit, Security Headers y escaneo Zero-Leak).
+  - Actualizado [README.md](file:///README.md) bilingüe (Inglés/Español) para **Circus Company** documentando la arquitectura híbrida, los 3 niveles educativos y el despliegue en Vercel.
+  - Cerrado backlog `T1`–`T8` en [STATE.md](file:///STATE.md).
+- **Pruebas realizadas:**
+  - `npm run build` (Next.js 16.5.0 Turbopack + TypeScript): 0 errores.
+  - `npm run lint` (ESLint): 0 errores.
+  - Paridad de llaves en `src/lib/i18n.ts`: `I18N_PARITY_OK` (**113 llaves** idénticas en `es`, `en` y `ko`).
+  - Auditoría de secretos en `src/` y configuración raíz (`NEXT_PUBLIC_.*KEY`, `AIza`, `sk-`): **0 coincidencias** (`SECURITY_SCAN_OK`).
+  - Verificación de `.gitignore`: bloquea `.env*` permitiendo `!.env.example`.

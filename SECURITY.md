@@ -1,16 +1,17 @@
 # SECURITY.md — Política Zero-Leak y Blindaje Serverless (WAGZAK Sketch-Lab)
 
 ## 1. Zero Client Exposure
-- `GEMINI_API_KEY` solo puede leerse en el servidor (`process.env.GEMINI_API_KEY` en Route Handlers).
-- Prohibido usar prefijo `NEXT_PUBLIC_` para claves o secretos.
-- Prohibido almacenar secretos reales fuera de `.env.local` (ignorado por Git vía `.env*` en `.gitignore`).
-- Si `GEMINI_API_KEY` no existe o falla la cuota, `POST /api/generate-sketch` debe responder HTTP 200 con `{ fallback: true }` para activar el motor local XDoG sin exponer errores internos ni romper la UX.
+- [x] `GEMINI_API_KEY` solo se lee en el servidor (`process.env.GEMINI_API_KEY` en `src/app/api/generate-sketch/route.ts`).
+- [x] Cero variables con prefijo `NEXT_PUBLIC_` para claves o secretos.
+- [x] Secretos excluidos de Git (`.gitignore` bloquea `.env*` permitiendo únicamente `.env.example`).
+- [x] Fallback gracioso: si `GEMINI_API_KEY` no existe o falla la cuota, `POST /api/generate-sketch` responde HTTP 200 `{ fallback: true }` activando el motor local XDoG sin exponer errores internos.
 
 ## 2. Validación Estricta en `src/app/api/generate-sketch/route.ts`
-- **Origin / Referer:** Validar que la petición provenga del dominio desplegado o `localhost`.
-- **Magic Bytes y Tamaño:** Validar cabecera binaria (`JPEG`, `PNG`, `WEBP`) y tamaño máximo de `2 MB`.
-- **Prompts Internos:** Ignorar cualquier prompt o texto enviado por el cliente; usar exclusivamente un diccionario interno indexado por `level` (`1`, `2`, `3`).
-- **Rate Limiting:** Máximo 5 solicitudes por hora por IP y tope global de 25 solicitudes por día.
+- [x] **Origin / Referer:** Validación en `isAllowedOrigin` (`localhost` o dominio desplegado, rechazo con HTTP 403).
+- [x] **Magic Bytes y Tamaño:** Validación binaria (`JPEG`, `PNG`, `WEBP`) en `detectImageMagicBytes` y límite máximo de `2 MB` (HTTP 413).
+- [x] **Prompts Internos (Anti-Prompt Injection):** Diccionario inmutable `SKETCH_PROMPTS` indexado por `level` (`1`, `2`, `3`); cualquier texto del cliente es ignorado.
+- [x] **Rate Limiting y Circuit Breaker:** Máximo 5 solicitudes/hora por IP (HTTP 429) y tope global de 25 solicitudes/día (`{ fallback: true }` HTTP 200).
+- [x] **Headers HTTP de Seguridad:** `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` y `Referrer-Policy` configurados en `next.config.ts`.
 
-## 3. Auditoría Automática (QA Gate)
-- Antes de cada commit, escanear `src/` buscando patrones prohibidos (`NEXT_PUBLIC_.*KEY`, `AIza`, `sk-`).
+## 3. Auditoría Automática (QA Gate Final)
+- [x] Escaneo en `src/` y configuración raíz sin coincidencias para `NEXT_PUBLIC_.*KEY`, `AIza` ni `sk-`.

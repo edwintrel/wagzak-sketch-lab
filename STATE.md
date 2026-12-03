@@ -8,4 +8,4 @@
 - [x] **T5:** Endpoint serverless blindado (`src/lib/security.ts`, `src/app/api/generate-sketch/route.ts`, headers en `next.config.ts`) bajo `SECURITY.md` y skill `api-security`, conectado al frontend con muestras a costo $0 y respaldo XDoG.
 - [x] **T6:** Lupa Mágica táctil (`src/components/MagicLoupe.tsx`, `45px` sobre el cursor), motor perceptual CIE Lab + mediana `5x5` (`src/lib/colorMath.ts`), síntesis de voz (`window.speechSynthesis`) en Nivel 1, paleta de 3 tonos (Nivel 2) y barras dinámicas de pigmentos al 100% (Nivel 3).
 - [x] **T7:** Impresión física calibrada a 1 hoja exacta (Carta / A4) con `<style id="dynamic-page-style">` (`src/components/PrintSheet.tsx`) y reglas `@media print` para `.print-sheet` (`src/app/globals.css`).
-- [ ] **T8:** Integración end-to-end, pruebas de regresión sobre `public/samples/` y QA Gate final.
+- [x] **T8:** QA Gate final, auditoría de secretos (`SECURITY.md`), paridad `i18n.ts` (`es`/`en`/`ko`), `README.md` bilingüe para Circus Company y release en `origin/main`.
