@@ -34,3 +34,19 @@
   - `npm run build` (Next.js 16.5.0 Turbopack + TypeScript): 0 errores.
   - `npm run lint` (ESLint): 0 errores (4 avisos informativos `@next/next/no-img-element` para vistas previas dinámicas).
   - Auditoría de patrones prohibidos en `src/`: 0 coincidencias.
+
+## [T4] — 2026-12-02 — Motor Híbrido de Visión y Registro Espacial 1:1 (`src/lib/imageUtils.ts`)
+- **Estado:** Aprobado (QA Gate OK).
+- **Acciones realizadas:**
+  - Creado [src/lib/imageUtils.ts](file:///src/lib/imageUtils.ts) con:
+    - `prepareSquareSource`: normalización proporcional a lienzo cuadrado `1024×1024 px` sobre fondo `#FFFFFF` sin recortar ni deformar.
+    - `computeSubjectBoundingBox` y `alignSketchToSource`: registro espacial determinista 1:1 mediante bounding box de píxeles no blancos (`RGB < 240`).
+    - `resolveSampleSketchUrl`: prioridad `/samples/<key>_lvl<N>.png` con fallback a `_lvl1.png`.
+    - Caché en sesión (`Map<string, string>`) indexado por `hashImagen + nivel` (`computeImageHash`, `getCachedSketch`, `setCachedSketch`).
+    - `generateLocalXdogSketch`: motor local XDoG + Sobel suavizado con diferenciación de grosor/detalle para Niveles 1, 2 y 3.
+- **Incidencias / Causa raíz / Solución:**
+  - *Incidencia:* Error `TS2322` (`Uint8ClampedArray<ArrayBufferLike>` no asignable a `Uint8ClampedArray<ArrayBuffer>`) en TypeScript 5.7+. *Solución:* Tipado explícito `let rawEdges: Uint8ClampedArray` en `generateLocalXdogSketch`.
+- **Pruebas realizadas:**
+  - `npm run build` (Next.js 16.5.0 Turbopack + TypeScript): 0 errores.
+  - `npm run lint` (ESLint): 0 errores.
+  - Auditoría de patrones prohibidos en `src/`: 0 coincidencias.

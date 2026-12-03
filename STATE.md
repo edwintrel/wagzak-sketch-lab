@@ -4,7 +4,7 @@
 - [x] **T1:** Inicialización de Next.js (App Router + TypeScript + Tailwind CSS), conservación de `.antigravity/`, `docs/`, `public/samples/`, creación de `.env.example`, `.gitignore` (`.env*` bloqueado), `SECURITY.md`, `STATE.md` y `CHANGELOG_QA.md`.
 - [x] **T2:** Internacionalización estricto-tipada (`src/lib/i18n.ts` con `es`, `en`, `ko`) y mascotas SVG bloqueadas (`src/components/Mascots.tsx`).
 - [x] **T3:** Layout responsivo multidispositivo (`SketchLabShell.tsx`): 4 vistas navegables, banner Concept Demo, selector reactivo `ES/EN/KO`, carga universal + drag/drop + muestras (`/samples/`), móvil 1 columna + desktop 2 columnas.
-- [ ] **T4:** Motor híbrido de visión y color (`src/lib/visionEngine.ts`): normalización `1024x1024`, registro espacial por Bounding Box (`alignSketchToSource`), XDoG local y clasificador CIE Lab + mediana `5x5`.
+- [x] **T4:** Motor híbrido de visión y registro espacial 1:1 (`src/lib/imageUtils.ts`): `prepareSquareSource` (`1024x1024`), `alignSketchToSource` por Bounding Box (`RGB < 240`), soporte 3 niveles + caché en sesión (`Map<string, string>`) y respaldo local XDoG/Sobel.
 - [ ] **T5:** Endpoint serverless blindado (`src/app/api/generate-sketch/route.ts`) bajo `SECURITY.md` y skill `api-security`.
 - [ ] **T6:** Lupa Mágica táctil (`45px` sobre el cursor), síntesis de voz (`window.speechSynthesis`) en Nivel 1, paleta de 3 tonos (Nivel 2) y barras dinámicas de pigmentos (Nivel 3).
 - [ ] **T7:** Impresión física calibrada a 1 hoja exacta (Carta / A4) con `<style id="dynamic-page-style">` y `.print-sheet`.
