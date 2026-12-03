@@ -58,8 +58,12 @@ export default function SketchLabShell() {
   const [voiceEnabled, setVoiceEnabled] = useState<boolean>(true);
   const [sampledColor, setSampledColor] = useState<ColorAnalysisResult | null>(null);
   const [sampledPalette, setSampledPalette] = useState<ColorAnalysisResult[]>([]);
+  const [isCameraOpen, setIsCameraOpen] = useState<boolean>(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const cameraFallbackInputRef = useRef<HTMLInputElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const cameraStreamRef = useRef<MediaStream | null>(null);
   const t = getTranslations(locale);
 
   const buildSketchPipeline = useCallback(
@@ -214,6 +218,76 @@ export default function SketchLabShell() {
     setView("level");
   };
 
+  const stopCameraStream = useCallback(() => {
+    if (cameraStreamRef.current) {
+      cameraStreamRef.current.getTracks().forEach((track) => track.stop());
+      cameraStreamRef.current = null;
+    }
+  }, []);
+
+  const closeCameraModal = useCallback(() => {
+    stopCameraStream();
+    setIsCameraOpen(false);
+  }, [stopCameraStream]);
+
+  useEffect(() => {
+    if (!isCameraOpen) return;
+    const video = videoRef.current;
+    const stream = cameraStreamRef.current;
+    if (video && stream) {
+      video.srcObject = stream;
+      video.play().catch(() => {});
+    }
+  }, [isCameraOpen]);
+
+  useEffect(() => {
+    return () => {
+      stopCameraStream();
+    };
+  }, [stopCameraStream]);
+
+  const handleOpenCamera = async () => {
+    setUploadError(null);
+    if (
+      typeof navigator === "undefined" ||
+      !navigator.mediaDevices ||
+      typeof navigator.mediaDevices.getUserMedia !== "function"
+    ) {
+      cameraFallbackInputRef.current?.click();
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment" },
+      });
+      cameraStreamRef.current = stream;
+      setIsCameraOpen(true);
+    } catch {
+      cameraFallbackInputRef.current?.click();
+    }
+  };
+
+  const handleCaptureFrame = () => {
+    const video = videoRef.current;
+    if (!video || video.videoWidth === 0 || video.videoHeight === 0) return;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
+
+    closeCameraModal();
+    setActiveSampleKey(null);
+    setSourceUrl(dataUrl);
+    setSourceName("camera-capture.jpg");
+    setView("level");
+  };
+
   const renderMascot = (lvl: SketchLevel, size = 52) => {
     if (lvl === 1) return <PipoMascot size={size} />;
     if (lvl === 2) return <KokoMascot size={size} />;
@@ -344,19 +418,36 @@ export default function SketchLabShell() {
                   onChange={handleFileInputChange}
                   className="hidden"
                 />
+                <input
+                  ref={cameraFallbackInputRef}
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  onChange={handleFileInputChange}
+                  className="hidden"
+                />
                 <p className="font-bold text-base mb-1">
                   {t.capture.dropzoneTitle}
                 </p>
                 <p className="text-xs sm:text-sm text-[#475569] mb-4">
                   {t.capture.dropzoneHint}
                 </p>
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="wagzak-btn bg-[#F59E0B] text-[#1E293B] font-extrabold px-5 py-2.5 rounded-xl text-sm cursor-pointer"
-                >
-                  {t.actions.uploadPhoto}
-                </button>
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="wagzak-btn bg-[#F59E0B] text-[#1E293B] font-extrabold px-5 py-2.5 rounded-xl text-sm cursor-pointer"
+                  >
+                    📁 {t.actions.uploadPhoto}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleOpenCamera}
+                    className="wagzak-btn bg-[#38BDF8] text-[#1E293B] font-extrabold px-5 py-2.5 rounded-xl text-sm cursor-pointer"
+                  >
+                    📷 {t.actions.takePhoto}
+                  </button>
+                </div>
               </div>
 
               {uploadError && (
@@ -775,6 +866,56 @@ export default function SketchLabShell() {
           />
         )}
       </main>
+
+      {/* Live Camera Modal */}
+      {isCameraOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={t.capture.cameraModalTitle}
+          className="no-print fixed inset-0 z-50 bg-[#0F172A]/70 flex items-center justify-center p-4"
+        >
+          <div className="wagzak-card w-full max-w-lg rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base sm:text-lg font-black">
+                📷 {t.capture.cameraModalTitle}
+              </h3>
+              <button
+                type="button"
+                onClick={closeCameraModal}
+                className="wagzak-btn bg-white px-3 py-1 rounded-lg text-xs font-extrabold cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="w-full aspect-video rounded-xl border-2 border-[#1E293B] bg-[#0F172A] overflow-hidden flex items-center justify-center">
+              <video
+                ref={videoRef}
+                playsInline
+                muted
+                autoPlay
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <div className="flex items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={closeCameraModal}
+                className="wagzak-btn bg-white text-[#1E293B] font-extrabold px-4 py-2.5 rounded-xl text-sm cursor-pointer"
+              >
+                {t.actions.cancelCamera}
+              </button>
+              <button
+                type="button"
+                onClick={handleCaptureFrame}
+                className="wagzak-btn bg-[#34D399] text-[#1E293B] font-extrabold px-5 py-2.5 rounded-xl text-sm cursor-pointer"
+              >
+                📸 {t.actions.captureFrame}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

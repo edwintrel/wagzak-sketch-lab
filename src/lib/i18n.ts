@@ -60,9 +60,13 @@ export interface TranslationDict {
     dropzoneHint: string;
     samplesTitle: string;
     selectedImageLabel: string;
+    cameraModalTitle: string;
   };
   actions: {
     uploadPhoto: string;
+    takePhoto: string;
+    captureFrame: string;
+    cancelCamera: string;
     useSample: string;
     sampleDog: string;
     sampleApple: string;
@@ -157,9 +161,13 @@ export const translations: Record<Locale, TranslationDict> = {
       dropzoneHint: "o usa tu cámara / galería (JPEG, PNG, WEBP · máx. 2 MB)",
       samplesTitle: "Muestras rápidas",
       selectedImageLabel: "Imagen cargada",
+      cameraModalTitle: "Cámara en Vivo",
     },
     actions: {
-      uploadPhoto: "Subir foto / Cámara",
+      uploadPhoto: "Subir Foto / Galería",
+      takePhoto: "Tomar Foto",
+      captureFrame: "Capturar Foto",
+      cancelCamera: "Cancelar",
       useSample: "Probar muestra",
       sampleDog: "Perrito (dog)",
       sampleApple: "Manzana (apple)",
@@ -305,9 +313,13 @@ export const translations: Record<Locale, TranslationDict> = {
       dropzoneHint: "or use your camera / gallery (JPEG, PNG, WEBP · max 2 MB)",
       samplesTitle: "Quick samples",
       selectedImageLabel: "Loaded image",
+      cameraModalTitle: "Live Camera",
     },
     actions: {
-      uploadPhoto: "Upload / Camera",
+      uploadPhoto: "Upload Photo / Gallery",
+      takePhoto: "Take Photo",
+      captureFrame: "Capture Photo",
+      cancelCamera: "Cancel",
       useSample: "Try sample",
       sampleDog: "Puppy (dog)",
       sampleApple: "Apple (apple)",
@@ -453,9 +465,13 @@ export const translations: Record<Locale, TranslationDict> = {
       dropzoneHint: "또는 카메라 / 갤러리 사용 (JPEG, PNG, WEBP · 최대 2 MB)",
       samplesTitle: "빠른 샘플",
       selectedImageLabel: "불러온 이미지",
+      cameraModalTitle: "실시간 카메라",
     },
     actions: {
-      uploadPhoto: "사진 업로드 / 카메라",
+      uploadPhoto: "사진 업로드 / 갤러리",
+      takePhoto: "사진 찍기",
+      captureFrame: "사진 촬영",
+      cancelCamera: "취소",
       useSample: "샘플 체험",
       sampleDog: "강아지 (dog)",
       sampleApple: "사과 (apple)",

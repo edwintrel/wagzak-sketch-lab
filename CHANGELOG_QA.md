@@ -111,3 +111,15 @@
   - `npx tsc --noEmit`: 0 errores.
   - `npm run lint` (ESLint): 0 errores (4 avisos preexistentes `@next/next/no-img-element`).
   - `npx next build --webpack`: 0 errores, ruta dinámica `/api/tts` compilada (`npm run build` con Turbopack arrojó `connect EACCES 127.0.0.1:54049` en el entorno local al intentar conectar procesos worker por loopback TCP).
+
+## [QA-FIX-02] — 2026-12-03 — Separación de Carga de Galería y Cámara en Vivo con Fallback
+- **Estado:** Aprobado (QA Gate OK).
+- **Bug / Mejora reportada:** Un único botón mezclaba la carga desde archivo/galería y la cámara, sin ofrecer visor en tiempo real ni fallback separado.
+- **Causa raíz:** `SketchLabShell.tsx` utilizaba un solo `<input type="file" accept="image/*">` sin `getUserMedia` ni modal de cámara en vivo.
+- **Solución implementada:**
+  - Agregadas llaves traducidas (`es`, `en`, `ko`) en [src/lib/i18n.ts](file:///src/lib/i18n.ts): `actions.uploadPhoto`, `actions.takePhoto`, `actions.captureFrame`, `actions.cancelCamera` y `capture.cameraModalTitle`.
+  - Separados los controles en [src/components/SketchLabShell.tsx](file:///src/components/SketchLabShell.tsx) en dos botones táctiles: **Subir Foto / Galería** (`<input type="file" accept="image/*">`) y **Tomar Foto** (abre modal de cámara en vivo vía `navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })`, dibuja el frame capturado en `<canvas>` y lo envía al flujo de normalización, con fallback automático a `<input type="file" accept="image/*" capture="environment">` si `getUserMedia` es bloqueado o no está disponible).
+- **Pruebas realizadas:**
+  - `npx tsc --noEmit`: 0 errores.
+  - `npm.cmd run lint`: 0 errores (4 avisos preexistentes `@next/next/no-img-element`).
+  - `npx next build --webpack`: 0 errores.
