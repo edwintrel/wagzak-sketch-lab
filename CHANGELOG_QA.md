@@ -13,3 +13,13 @@
   - `npm run build` (Next.js 16.5.0 Turbopack + TypeScript): 0 errores.
   - `npm run lint` (ESLint): 0 errores.
   - Auditoría de patrones prohibidos en `src/` (`NEXT_PUBLIC_.*KEY`, `AIza`, `sk-`): 0 coincidencias.
+
+## [T2] — 2026-12-02 — Internacionalización ES/EN/KO y Mascotas SVG Bloqueadas
+- **Estado:** Aprobado (QA Gate OK).
+- **Acciones realizadas:**
+  - Creado [src/lib/i18n.ts](file:///src/lib/i18n.ts) con tipado estricto (`TranslationDict`) y paridad completa de llaves entre `es`, `en` y `ko` (UI, niveles 1-3, 18 colores calibrados, 5 pigmentos CMYK+B, retos STEAM, hoja imprimible y errores).
+  - Creado [src/components/Mascots.tsx](file:///src/components/Mascots.tsx) con los componentes SVG bloqueados `PipoMascot`, `KokoMascot` y `MiroMascot`.
+- **Pruebas realizadas:**
+  - `npm run build` (Next.js 16.5.0 Turbopack + TypeScript): 0 errores (paridad de llaves verificada por `Record<Locale, TranslationDict>`).
+  - `npm run lint` (ESLint): 0 errores.
+  - Auditoría de patrones prohibidos en `src/` (`NEXT_PUBLIC_.*KEY`, `AIza`, `sk-`): 0 coincidencias.
