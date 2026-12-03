@@ -1,0 +1,503 @@
+"use client";
+
+import React, { useRef, useState } from "react";
+import {
+  getTranslations,
+  Locale,
+  PaperSize,
+  SketchLevel,
+} from "@/lib/i18n";
+import { KokoMascot, MiroMascot, PipoMascot } from "@/components/Mascots";
+
+export type AppView = "capture" | "level" | "studio" | "print";
+
+interface SampleOption {
+  id: "dog" | "apple" | "boat";
+  src: string;
+}
+
+const SAMPLES: SampleOption[] = [
+  { id: "dog", src: "/samples/dog_in.jpg" },
+  { id: "apple", src: "/samples/apple_in.svg" },
+  { id: "boat", src: "/samples/boat_in.svg" },
+];
+
+export default function SketchLabShell() {
+  const [locale, setLocale] = useState<Locale>("es");
+  const [view, setView] = useState<AppView>("capture");
+  const [level, setLevel] = useState<SketchLevel>(1);
+  const [paperSize, setPaperSize] = useState<PaperSize>("letter");
+  const [sourceUrl, setSourceUrl] = useState<string>("/samples/dog_in.jpg");
+  const [sourceName, setSourceName] = useState<string>("dog_in.jpg");
+  const [isDragging, setIsDragging] = useState<boolean>(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [mobileSheetExpanded, setMobileSheetExpanded] = useState<boolean>(false);
+  const [voiceEnabled, setVoiceEnabled] = useState<boolean>(true);
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const t = getTranslations(locale);
+
+  const handleFile = (file: File) => {
+    setUploadError(null);
+    const allowed = ["image/jpeg", "image/png", "image/webp"];
+    if (!allowed.includes(file.type)) {
+      setUploadError(t.errors.invalidFileType);
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setUploadError(t.errors.fileTooLarge);
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setSourceUrl(reader.result);
+        setSourceName(file.name);
+        setView("level");
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      handleFile(file);
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      handleFile(file);
+    }
+  };
+
+  const handleSampleSelect = (sample: SampleOption) => {
+    setUploadError(null);
+    setSourceUrl(sample.src);
+    setSourceName(sample.id);
+    setView("level");
+  };
+
+  const renderMascot = (lvl: SketchLevel, size = 52) => {
+    if (lvl === 1) return <PipoMascot size={size} />;
+    if (lvl === 2) return <KokoMascot size={size} />;
+    return <MiroMascot size={size} />;
+  };
+
+  const getSampleLabel = (id: SampleOption["id"]) => {
+    if (id === "dog") return t.actions.sampleDog;
+    if (id === "apple") return t.actions.sampleApple;
+    return t.actions.sampleBoat;
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#FFFDF7] text-[#1E293B] overflow-x-hidden">
+      {/* Concept Demo Banner + Reactive ES / EN / KO Header */}
+      <header className="w-full border-b-2 border-[#1E293B] bg-[#FEF3C7]">
+        <div className="bg-[#1E293B] text-[#FFFDF7] text-center text-xs sm:text-sm font-semibold py-1.5 px-3 tracking-wide">
+          {t.app.demoBanner}
+        </div>
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="shrink-0 bg-white rounded-xl border-2 border-[#1E293B] p-1 shadow-[0_2px_0_#1E293B]">
+              {renderMascot(level, 40)}
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-lg sm:text-xl font-black tracking-tight truncate">
+                {t.app.title}
+              </h1>
+              <p className="text-xs sm:text-sm text-[#475569] truncate">
+                {t.app.subtitle}
+              </p>
+            </div>
+          </div>
+
+          {/* Reactive Language Selector ES / EN / KO */}
+          <div
+            className="flex items-center gap-1.5 bg-white border-2 border-[#1E293B] rounded-xl p-1 shadow-[0_2px_0_#1E293B]"
+            role="group"
+            aria-label={t.languageLabel}
+          >
+            {(["es", "en", "ko"] as Locale[]).map((code) => {
+              const active = locale === code;
+              return (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => setLocale(code)}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                    active
+                      ? "bg-[#F59E0B] text-[#1E293B] border border-[#1E293B]"
+                      : "text-[#475569] hover:bg-[#FEF3C7]"
+                  }`}
+                >
+                  {code.toUpperCase()}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 4 Navigable Views Bar */}
+        <nav
+          className="max-w-7xl mx-auto px-3 sm:px-6 pb-3 grid grid-cols-2 sm:grid-cols-4 gap-2"
+          aria-label="WAGZAK Views"
+        >
+          {(
+            [
+              { id: "capture", label: t.nav.capture },
+              { id: "level", label: t.nav.level },
+              { id: "studio", label: t.nav.studio },
+              { id: "print", label: t.nav.print },
+            ] as { id: AppView; label: string }[]
+          ).map((tab) => {
+            const isActive = view === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setView(tab.id)}
+                className={`wagzak-btn rounded-xl px-3 py-2 text-xs sm:text-sm font-extrabold text-center cursor-pointer ${
+                  isActive
+                    ? "bg-[#38BDF8] text-[#1E293B]"
+                    : "bg-white text-[#1E293B] hover:bg-[#F8FAFC]"
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </nav>
+      </header>
+
+      {/* Main Content Area */}
+      <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+        {/* VIEW 1: CAPTURA / HOME */}
+        {view === "capture" && (
+          <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-7 wagzak-card rounded-2xl p-5 sm:p-6">
+              <h2 className="text-xl font-black mb-2">{t.capture.title}</h2>
+              <p className="text-sm text-[#475569] mb-4">{t.app.tagline}</p>
+
+              {/* Desktop Drag & Drop + Universal Camera/Gallery Input */}
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDragging(true);
+                }}
+                onDragLeave={() => setIsDragging(false)}
+                onDrop={handleDrop}
+                className={`rounded-2xl border-2 border-dashed p-6 sm:p-8 text-center transition-colors ${
+                  isDragging
+                    ? "border-[#0284C7] bg-[#E0F2FE]"
+                    : "border-[#1E293B] bg-[#FFFDF7]"
+                }`}
+              >
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleFileInputChange}
+                  className="hidden"
+                />
+                <p className="font-bold text-base mb-1">
+                  {t.capture.dropzoneTitle}
+                </p>
+                <p className="text-xs sm:text-sm text-[#475569] mb-4">
+                  {t.capture.dropzoneHint}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="wagzak-btn bg-[#F59E0B] text-[#1E293B] font-extrabold px-5 py-2.5 rounded-xl text-sm cursor-pointer"
+                >
+                  {t.actions.uploadPhoto}
+                </button>
+              </div>
+
+              {uploadError && (
+                <div
+                  role="alert"
+                  className="mt-4 rounded-xl border-2 border-[#1E293B] bg-[#FEE2E2] text-[#991B1B] px-4 py-2.5 text-sm font-bold"
+                >
+                  {uploadError}
+                </div>
+              )}
+
+              {/* 3 Predefined Sample Buttons (dog, apple, boat) */}
+              <div className="mt-6">
+                <h3 className="text-sm font-extrabold uppercase tracking-wider text-[#475569] mb-3">
+                  {t.capture.samplesTitle}
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {SAMPLES.map((sample) => (
+                    <button
+                      key={sample.id}
+                      type="button"
+                      onClick={() => handleSampleSelect(sample)}
+                      className="wagzak-btn bg-white hover:bg-[#FEF3C7] rounded-xl p-3 flex items-center gap-3 cursor-pointer"
+                    >
+                      <img
+                        src={sample.src}
+                        alt={getSampleLabel(sample.id)}
+                        className="w-12 h-12 rounded-lg object-cover border border-[#1E293B] bg-white shrink-0"
+                      />
+                      <span className="text-sm font-extrabold text-left">
+                        {getSampleLabel(sample.id)}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Preview Card */}
+            <div className="lg:col-span-5 wagzak-card rounded-2xl p-5 flex flex-col gap-4">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-[#475569]">
+                  {t.capture.selectedImageLabel}
+                </span>
+                <span className="text-xs font-mono bg-[#F1F5F9] px-2 py-0.5 rounded border border-[#1E293B]">
+                  {sourceName}
+                </span>
+              </div>
+              <div className="w-full aspect-square rounded-xl border-2 border-[#1E293B] bg-white flex items-center justify-center overflow-hidden">
+                <img
+                  src={sourceUrl}
+                  alt={sourceName}
+                  className="w-full h-full object-contain"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => setView("level")}
+                className="wagzak-btn w-full bg-[#34D399] text-[#1E293B] font-extrabold py-3 rounded-xl text-sm cursor-pointer"
+              >
+                {t.actions.continueToLevel}
+              </button>
+            </div>
+          </section>
+        )}
+
+        {/* VIEW 2: SELECTOR DE NIVEL */}
+        {view === "level" && (
+          <section className="flex flex-col gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {([1, 2, 3] as SketchLevel[]).map((lvl) => {
+                const info = t.levels[lvl];
+                const isSelected = level === lvl;
+                return (
+                  <button
+                    key={lvl}
+                    type="button"
+                    onClick={() => setLevel(lvl)}
+                    className={`wagzak-btn rounded-2xl p-5 text-left flex flex-col gap-3 cursor-pointer ${
+                      isSelected ? "bg-[#FEF3C7]" : "bg-white hover:bg-[#F8FAFC]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="inline-block bg-[#1E293B] text-white text-xs font-extrabold px-2.5 py-1 rounded-lg">
+                        {info.badge}
+                      </span>
+                      <div className="bg-white rounded-xl border-2 border-[#1E293B] p-1">
+                        {renderMascot(lvl, 56)}
+                      </div>
+                    </div>
+                    <div>
+                      <h2 className="text-lg font-black">
+                        {info.name} · {info.mascotName}
+                      </h2>
+                      <p className="text-sm text-[#475569] mt-1">
+                        {info.description}
+                      </p>
+                    </div>
+                    <div className="mt-auto pt-3 border-t border-[#CBD5E1]">
+                      <p className="text-xs font-extrabold text-[#0F172A]">
+                        {info.steamTitle}
+                      </p>
+                      <p className="text-xs text-[#475569] mt-0.5">
+                        {info.steamChallenge}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setView("studio")}
+                className="wagzak-btn bg-[#38BDF8] text-[#1E293B] font-extrabold px-6 py-3 rounded-xl text-sm cursor-pointer"
+              >
+                {t.actions.continueToStudio}
+              </button>
+            </div>
+          </section>
+        )}
+
+        {/* VIEW 3: ESTUDIO INTERACTIVO
+            Mobile (<768px): 1 column, fixed/sticky canvas on top + thumb-accessible bottom sheet/controls
+            Desktop (>=1024px): 2-column panoramic grid side by side */}
+        {view === "studio" && (
+          <section className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-5 items-start">
+            {/* Canvas Column — Sticky on Mobile Top, Left Column on Desktop */}
+            <div className="w-full sticky top-2 z-20 lg:static wagzak-card rounded-2xl p-3 sm:p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h2 className="text-sm sm:text-base font-black">
+                  {t.canvas.sketchTitle}
+                </h2>
+                <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-[#E0F2FE] border border-[#1E293B]">
+                  {t.levels[level].badge} · {t.levels[level].name}
+                </span>
+              </div>
+              <div className="w-full max-h-[42vh] sm:max-h-[55vh] lg:max-h-none aspect-square mx-auto bg-white border-2 border-[#1E293B] rounded-xl flex items-center justify-center overflow-hidden">
+                <img
+                  src={sourceUrl}
+                  alt={sourceName}
+                  className="w-full h-full object-contain"
+                />
+              </div>
+              <p className="text-xs text-[#475569] mt-2 text-center">
+                {t.canvas.loupeHint}
+              </p>
+            </div>
+
+            {/* Controls & Color Panel — Thumb-Accessible Bottom Panel on Mobile, Right Column on Desktop */}
+            <div className="w-full wagzak-card rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  {renderMascot(level, 40)}
+                  <div>
+                    <h3 className="text-base font-black">
+                      {t.colorPanel.title}
+                    </h3>
+                    <p className="text-xs text-[#475569]">
+                      {t.levels[level].steamTitle}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMobileSheetExpanded((v) => !v)}
+                  className="lg:hidden wagzak-btn bg-[#FEF3C7] px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer"
+                >
+                  {mobileSheetExpanded
+                    ? t.actions.closeInspector
+                    : t.actions.openInspector}
+                </button>
+              </div>
+
+              <div
+                className={`${
+                  mobileSheetExpanded ? "flex" : "hidden"
+                } lg:flex flex-col gap-4`}
+              >
+                <div className="rounded-xl border-2 border-[#1E293B] bg-[#FFFDF7] p-3 text-sm text-[#475569]">
+                  {t.colorPanel.hoverPrompt}
+                </div>
+
+                <div className="rounded-xl border-2 border-[#1E293B] bg-[#FEF3C7] p-3">
+                  <p className="text-xs font-extrabold">
+                    {t.levels[level].steamTitle}
+                  </p>
+                  <p className="text-xs text-[#334155] mt-1">
+                    {t.levels[level].steamChallenge}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setVoiceEnabled((v) => !v)}
+                    className={`wagzak-btn flex-1 min-w-[130px] px-3 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer ${
+                      voiceEnabled ? "bg-[#34D399]" : "bg-[#E2E8F0]"
+                    }`}
+                  >
+                    {voiceEnabled ? t.actions.voiceOn : t.actions.voiceOff}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setView("print")}
+                    className="wagzak-btn flex-1 min-w-[130px] bg-[#F59E0B] px-3 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer"
+                  >
+                    {t.actions.printSheet}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* VIEW 4: VISTA PREVIA DE IMPRESIÓN */}
+        {view === "print" && (
+          <section className="flex flex-col gap-5">
+            <div className="wagzak-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-extrabold">
+                  {t.print.paperSizeLabel}:
+                </span>
+                {(["letter", "a4"] as PaperSize[]).map((size) => (
+                  <button
+                    key={size}
+                    type="button"
+                    onClick={() => setPaperSize(size)}
+                    className={`wagzak-btn px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer ${
+                      paperSize === size ? "bg-[#38BDF8]" : "bg-white"
+                    }`}
+                  >
+                    {size === "letter" ? t.print.paperLetter : t.print.paperA4}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="wagzak-btn bg-[#34D399] px-5 py-2 rounded-xl text-sm font-extrabold cursor-pointer"
+              >
+                {t.actions.printSheet}
+              </button>
+            </div>
+
+            <div className="print-sheet wagzak-card rounded-2xl p-6 bg-white flex flex-col justify-between gap-4 max-w-3xl mx-auto w-full">
+              <div className="flex items-center justify-between border-b-2 border-[#1E293B] pb-3">
+                <div>
+                  <h2 className="text-lg font-black">{t.print.sheetHeader}</h2>
+                  <p className="text-xs text-[#475569]">
+                    {t.print.levelLabel} {t.levels[level].badge} ·{" "}
+                    {t.levels[level].name}
+                  </p>
+                </div>
+                {renderMascot(level, 48)}
+              </div>
+
+              <div className="w-full aspect-square max-h-[420px] mx-auto bg-white border-2 border-[#1E293B] rounded-xl flex items-center justify-center overflow-hidden">
+                <img
+                  src={sourceUrl}
+                  alt={sourceName}
+                  className="w-full h-full object-contain"
+                />
+              </div>
+
+              <div className="rounded-xl border-2 border-[#1E293B] bg-[#FFFDF7] p-3">
+                <p className="text-xs font-extrabold">{t.print.steamBoxTitle}</p>
+                <p className="text-xs text-[#334155] mt-1">
+                  {t.levels[level].steamChallenge}
+                </p>
+              </div>
+
+              <div className="flex items-center justify-between text-xs text-[#475569] border-t border-[#CBD5E1] pt-2">
+                <span>{t.print.footerNote}</span>
+                <span>{paperSize.toUpperCase()}</span>
+              </div>
+            </div>
+          </section>
+        )}
+      </main>
+    </div>
+  );
+}

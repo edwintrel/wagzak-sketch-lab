@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#FFFFFF"/>
+  <!-- Stem -->
+  <path d="M256 142 C256 104 276 82 296 72" fill="none" stroke="#78350F" stroke-width="16" stroke-linecap="round"/>
+  <!-- Leaf -->
+  <path d="M262 118 C295 82 355 88 368 122 C338 150 286 146 262 118 Z" fill="#16A34A" stroke="#1E293B" stroke-width="6"/>
+  <!-- Apple Body -->
+  <path d="M256 164 C210 132 120 156 112 252 C104 352 176 432 232 432 C248 432 252 420 256 420 C260 420 264 432 280 432 C336 432 408 352 400 252 C392 156 302 132 256 164 Z" fill="#DC2626" stroke="#1E293B" stroke-width="8"/>
+  <!-- Highlight -->
+  <ellipse cx="176" cy="236" rx="22" ry="44" transform="rotate(-18 176 236)" fill="#FCA5A5" opacity="0.85"/>
+</svg>

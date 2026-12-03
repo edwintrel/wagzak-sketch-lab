@@ -46,11 +46,27 @@ export interface TranslationDict {
     title: string;
     subtitle: string;
     tagline: string;
+    demoBanner: string;
+  };
+  nav: {
+    capture: string;
+    level: string;
+    studio: string;
+    print: string;
+  };
+  capture: {
+    title: string;
+    dropzoneTitle: string;
+    dropzoneHint: string;
+    samplesTitle: string;
+    selectedImageLabel: string;
   };
   actions: {
     uploadPhoto: string;
     useSample: string;
     sampleDog: string;
+    sampleApple: string;
+    sampleBoat: string;
     generateSketch: string;
     generating: string;
     printSheet: string;
@@ -59,6 +75,8 @@ export interface TranslationDict {
     openInspector: string;
     closeInspector: string;
     resetView: string;
+    continueToLevel: string;
+    continueToStudio: string;
   };
   levels: Record<SketchLevel, LevelTranslation>;
   canvas: {
@@ -123,11 +141,27 @@ export const translations: Record<Locale, TranslationDict> = {
       title: "WAGZAK Sketch-Lab",
       subtitle: "Laboratorio STEAM de Dibujo y Color",
       tagline: "Tecnología divertida y sabrosa para explorar trazos y pigmentos",
+      demoBanner: "CONCEPT DEMO · Prototipo interactivo STEAM (Registro 1:1 + CIE Lab + Impresión 1 hoja)",
+    },
+    nav: {
+      capture: "1. Captura",
+      level: "2. Nivel",
+      studio: "3. Estudio",
+      print: "4. Imprimir",
+    },
+    capture: {
+      title: "Elige una foto o muestra",
+      dropzoneTitle: "Arrastra y suelta una imagen aquí",
+      dropzoneHint: "o usa tu cámara / galería (JPEG, PNG, WEBP · máx. 2 MB)",
+      samplesTitle: "Muestras rápidas",
+      selectedImageLabel: "Imagen cargada",
     },
     actions: {
-      uploadPhoto: "Subir foto",
+      uploadPhoto: "Subir foto / Cámara",
       useSample: "Probar muestra",
-      sampleDog: "Perrito de muestra",
+      sampleDog: "Perrito (dog)",
+      sampleApple: "Manzana (apple)",
+      sampleBoat: "Barquito (boat)",
       generateSketch: "Generar bosquejo",
       generating: "Procesando trazos...",
       printSheet: "Imprimir hoja (1 pág.)",
@@ -136,6 +170,8 @@ export const translations: Record<Locale, TranslationDict> = {
       openInspector: "Ver color y guía",
       closeInspector: "Cerrar guía",
       resetView: "Reiniciar vista",
+      continueToLevel: "Elegir nivel",
+      continueToStudio: "Ir al estudio",
     },
     levels: {
       1: {
@@ -251,11 +287,27 @@ export const translations: Record<Locale, TranslationDict> = {
       title: "WAGZAK Sketch-Lab",
       subtitle: "STEAM Drawing & Color Lab",
       tagline: "Playful, tactile tech to explore linework and pigments",
+      demoBanner: "CONCEPT DEMO · Interactive STEAM Prototype (1:1 Alignment + CIE Lab + 1-Page Print)",
+    },
+    nav: {
+      capture: "1. Capture",
+      level: "2. Level",
+      studio: "3. Studio",
+      print: "4. Print",
+    },
+    capture: {
+      title: "Choose a photo or sample",
+      dropzoneTitle: "Drag & drop an image here",
+      dropzoneHint: "or use your camera / gallery (JPEG, PNG, WEBP · max 2 MB)",
+      samplesTitle: "Quick samples",
+      selectedImageLabel: "Loaded image",
     },
     actions: {
-      uploadPhoto: "Upload photo",
+      uploadPhoto: "Upload / Camera",
       useSample: "Try sample",
-      sampleDog: "Sample puppy",
+      sampleDog: "Puppy (dog)",
+      sampleApple: "Apple (apple)",
+      sampleBoat: "Boat (boat)",
       generateSketch: "Generate sketch",
       generating: "Processing strokes...",
       printSheet: "Print sheet (1 page)",
@@ -264,6 +316,8 @@ export const translations: Record<Locale, TranslationDict> = {
       openInspector: "Color & guide",
       closeInspector: "Close guide",
       resetView: "Reset view",
+      continueToLevel: "Choose level",
+      continueToStudio: "Open studio",
     },
     levels: {
       1: {
@@ -379,11 +433,27 @@ export const translations: Record<Locale, TranslationDict> = {
       title: "WAGZAK 스케치 랩",
       subtitle: "STEAM 드로잉 및 색채 연구소",
       tagline: "선과 안료를 탐구하는 즐겁고 생생한 크리에이티브 기술",
+      demoBanner: "CONCEPT DEMO · 인터랙티브 STEAM 프로토타입 (1:1 정합 + CIE Lab + 1장 인쇄)",
+    },
+    nav: {
+      capture: "1. 캡처",
+      level: "2. 레벨",
+      studio: "3. 스튜디오",
+      print: "4. 인쇄",
+    },
+    capture: {
+      title: "사진 또는 샘플 선택",
+      dropzoneTitle: "여기에 이미지를 끌어다 놓으세요",
+      dropzoneHint: "또는 카메라 / 갤러리 사용 (JPEG, PNG, WEBP · 최대 2 MB)",
+      samplesTitle: "빠른 샘플",
+      selectedImageLabel: "불러온 이미지",
     },
     actions: {
-      uploadPhoto: "사진 업로드",
+      uploadPhoto: "사진 업로드 / 카메라",
       useSample: "샘플 체험",
-      sampleDog: "강아지 샘플",
+      sampleDog: "강아지 (dog)",
+      sampleApple: "사과 (apple)",
+      sampleBoat: "배 (boat)",
       generateSketch: "스케치 생성",
       generating: "선화 처리 중...",
       printSheet: "활동지 인쇄 (1장)",
@@ -392,6 +462,8 @@ export const translations: Record<Locale, TranslationDict> = {
       openInspector: "색상 및 가이드",
       closeInspector: "가이드 닫기",
       resetView: "화면 초기화",
+      continueToLevel: "레벨 선택",
+      continueToStudio: "스튜디오 열기",
     },
     levels: {
       1: {

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#FFFFFF"/>
+  <!-- Sun -->
+  <circle cx="404" cy="108" r="42" fill="#FACC15" stroke="#1E293B" stroke-width="6"/>
+  <!-- Mast -->
+  <line x1="256" y1="88" x2="256" y2="332" stroke="#78350F" stroke-width="12" stroke-linecap="round"/>
+  <!-- Main Sail -->
+  <path d="M256 102 L386 306 L256 306 Z" fill="#0284C7" stroke="#1E293B" stroke-width="7" stroke-linejoin="round"/>
+  <!-- Front Sail -->
+  <path d="M244 128 L142 306 L244 306 Z" fill="#F97316" stroke="#1E293B" stroke-width="7" stroke-linejoin="round"/>
+  <!-- Hull -->
+  <path d="M96 332 H416 L364 404 H148 Z" fill="#B45309" stroke="#1E293B" stroke-width="8" stroke-linejoin="round"/>
+  <!-- Waves -->
+  <path d="M72 418 Q132 394 192 418 T312 418 T440 418" fill="none" stroke="#0EA5E9" stroke-width="12" stroke-linecap="round"/>
+</svg>

@@ -23,3 +23,14 @@
   - `npm run build` (Next.js 16.5.0 Turbopack + TypeScript): 0 errores (paridad de llaves verificada por `Record<Locale, TranslationDict>`).
   - `npm run lint` (ESLint): 0 errores.
   - Auditoría de patrones prohibidos en `src/` (`NEXT_PUBLIC_.*KEY`, `AIza`, `sk-`): 0 coincidencias.
+
+## [T3] — 2026-12-02 — Layout Responsivo Multidispositivo y 4 Vistas Navegables
+- **Estado:** Aprobado (QA Gate OK).
+- **Acciones realizadas:**
+  - Actualizado [src/lib/i18n.ts](file:///src/lib/i18n.ts) con llaves para banner `CONCEPT DEMO`, navegación de 4 vistas, zona drag-and-drop y muestras `dog`, `apple` y `boat`.
+  - Agregadas muestras vectoriales [public/samples/apple_in.svg](file:///public/samples/apple_in.svg) y [public/samples/boat_in.svg](file:///public/samples/boat_in.svg) junto a `dog_in.jpg`.
+  - Creado [src/components/SketchLabShell.tsx](file:///src/components/SketchLabShell.tsx) e integrado en [src/app/page.tsx](file:///src/app/page.tsx) con estética WAGZAK (`#FFFDF7`, tarjetas `2px solid #1E293B`, botones 3D táctiles), 4 vistas (`Captura`, `Nivel`, `Estudio`, `Imprimir`), carga universal `<input type="file" accept="image/*">`, drag-and-drop, responsividad móvil (lienzo sticky arriba + panel inferior colapsable) y escritorio (`>=1024px` 2 columnas sin desborde horizontal).
+- **Pruebas realizadas:**
+  - `npm run build` (Next.js 16.5.0 Turbopack + TypeScript): 0 errores.
+  - `npm run lint` (ESLint): 0 errores (4 avisos informativos `@next/next/no-img-element` para vistas previas dinámicas).
+  - Auditoría de patrones prohibidos en `src/`: 0 coincidencias.
