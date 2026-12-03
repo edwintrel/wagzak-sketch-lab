@@ -99,3 +99,15 @@
   - Paridad de llaves en `src/lib/i18n.ts`: `I18N_PARITY_OK` (**113 llaves** idénticas en `es`, `en` y `ko`).
   - Auditoría de secretos en `src/` y configuración raíz (`NEXT_PUBLIC_.*KEY`, `AIza`, `sk-`): **0 coincidencias** (`SECURITY_SCAN_OK`).
   - Verificación de `.gitignore`: bloquea `.env*` permitiendo `!.env.example`.
+
+## [QA-FIX-01] — 2026-12-03 — Respaldo Automático de Voz TTS para Coreano (`ko`) y Sistemas sin Paquete Local
+- **Estado:** Aprobado (QA Gate OK).
+- **Bug detectado:** Cuando el idioma activo es Coreano (`ko`), `window.speechSynthesis` no reproduce audio en sistemas Windows/macOS que no tienen el paquete de voz `ko-KR` instalado localmente.
+- **Causa raíz:** `speakColorName` invocaba `window.speechSynthesis.speak(utterance)` sin verificar previamente mediante `window.speechSynthesis.getVoices()` si el sistema disponía de una voz nativa para el idioma activo (`ko`, `es`, `en`).
+- **Solución implementada:**
+  - Creado endpoint proxy ligero [src/app/api/tts/route.ts](file:///src/app/api/tts/route.ts) (`GET /api/tts?text=...&lang=ko|es|en`) con validación de origen permitido (`isAllowedOrigin` según `SECURITY.md`), longitud `< 100` caracteres, idiomas permitidos (`ko`, `es`, `en`) y streaming `Content-Type: audio/mpeg` desde `https://translate.google.com/translate_tts`.
+  - Creado módulo [src/lib/tts.ts](file:///src/lib/tts.ts) y re-exportado `speakColorName` en [src/components/MagicLoupe.tsx](file:///src/components/MagicLoupe.tsx): verifica `window.speechSynthesis.getVoices()` buscando una voz nativa coincidente con el idioma activo; si existe, usa síntesis nativa; si no existe, reproduce automáticamente `/api/tts?lang=<ko|es|en>&text=...` mediante `new Audio()`, evitando superposición de audio previo.
+- **Pruebas realizadas:**
+  - `npx tsc --noEmit`: 0 errores.
+  - `npm run lint` (ESLint): 0 errores (4 avisos preexistentes `@next/next/no-img-element`).
+  - `npx next build --webpack`: 0 errores, ruta dinámica `/api/tts` compilada (`npm run build` con Turbopack arrojó `connect EACCES 127.0.0.1:54049` en el entorno local al intentar conectar procesos worker por loopback TCP).

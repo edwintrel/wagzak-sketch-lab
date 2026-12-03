@@ -8,6 +8,9 @@ import {
 } from "@/lib/colorMath";
 import { SketchLevel, TranslationDict } from "@/lib/i18n";
 import { loadImageElement } from "@/lib/imageUtils";
+import { speakColorName } from "@/lib/tts";
+
+export { speakColorName };
 
 interface MagicLoupeProps {
   sketchSrc: string;
@@ -24,19 +27,6 @@ const SOURCE_SIZE = 1024;
 const LOUPE_DIAMETER = 96;
 const LOUPE_OFFSET_ABOVE = 45;
 const ZOOM_FACTOR = 2.6;
-
-export function speakColorName(text: string, lang: string): void {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-  try {
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = lang;
-    utterance.rate = 0.95;
-    window.speechSynthesis.speak(utterance);
-  } catch {
-    // Ignore speech synthesis errors on unsupported browsers
-  }
-}
 
 export default function MagicLoupe({
   sketchSrc,
