@@ -64,3 +64,14 @@
   - `npm run build` (Next.js 16.5.0 Turbopack + TypeScript): 0 errores (ruta dinámica `/api/generate-sketch` compilada).
   - `npm run lint` (ESLint): 0 errores.
   - Auditoría de patrones prohibidos en `src/` (`NEXT_PUBLIC_.*KEY`, `AIza`, `sk-`): 0 coincidencias.
+
+## [T6] — 2026-12-02 — Lupa Mágica Táctil, Voz Nativa y Motor CIE Lab 5×5
+- **Estado:** Aprobado (QA Gate OK).
+- **Acciones realizadas:**
+  - Creado [src/lib/colorMath.ts](file:///src/lib/colorMath.ts) con muestreo por mediana `5×5` (`sampleMedian5x5`), conversión sRGB -> CIE Lab (D65), clasificación acromática por HSL (`carbon_black`, `cloud_white`, `stone_gray`), distancia euclidiana $\Delta E_{76}$ contra 15 colores calibrados, rampa de 3 tonos (`highlightHex`, `baseHex`, `shadowHex`) y receta porcentual de pigmentos CMYK+B sumando 100%.
+  - Creado [src/components/MagicLoupe.tsx](file:///src/components/MagicLoupe.tsx) con lupa circular posicionada `45px` por encima del dedo/cursor revelando zoom de la fotografía original alineada sobre `#source-canvas`, y pronunciación automática en `pointerup` para Nivel 1 vía `window.speechSynthesis` (`es-MX`, `en-US`, `ko-KR`).
+  - Integrados en [src/components/SketchLabShell.tsx](file:///src/components/SketchLabShell.tsx) los paneles reactivos de Nivel 1 (muestra grande + voz), Nivel 2 (trío de valor tonal + reto STEAM) y Nivel 3 (HEX, ΔE76, barra dinámica al 100% y leyenda de pigmentos traducida en `ES/EN/KO`).
+- **Pruebas realizadas:**
+  - `npm run build` (Next.js 16.5.0 Turbopack + TypeScript): 0 errores.
+  - `npm run lint` (ESLint): 0 errores (4 avisos informativos `@next/next/no-img-element`).
+  - Auditoría de patrones prohibidos en `src/`: 0 coincidencias.
