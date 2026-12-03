@@ -50,3 +50,17 @@
   - `npm run build` (Next.js 16.5.0 Turbopack + TypeScript): 0 errores.
   - `npm run lint` (ESLint): 0 errores.
   - Auditoría de patrones prohibidos en `src/`: 0 coincidencias.
+
+## [T5] — 2026-12-02 — Endpoint Serverless Blindado (`/api/generate-sketch`) y Headers HTTP
+- **Estado:** Aprobado (QA Gate OK).
+- **Acciones realizadas:**
+  - Configurados headers `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` y `Referrer-Policy` en [next.config.ts](file:///next.config.ts).
+  - Creado [src/lib/security.ts](file:///src/lib/security.ts) con validación de `Origin`/`Referer` (HTTP 403), magic bytes (`JPEG`, `PNG`, `WEBP`), tamaño máximo `2 MB` (HTTP 413), diccionario inmutable `SKETCH_PROMPTS` anti-prompt injection, rate limiting por IP (`5 req/h` -> HTTP 429) y circuit breaker global (`25 req/día` -> `{ fallback: true }` HTTP 200).
+  - Creado [src/app/api/generate-sketch/route.ts](file:///src/app/api/generate-sketch/route.ts) leyendo `process.env.GEMINI_API_KEY` exclusivamente en el servidor con fallback gracioso `{ fallback: true }` HTTP 200.
+  - Conectado [src/components/SketchLabShell.tsx](file:///src/components/SketchLabShell.tsx) para invocar `/api/generate-sketch` en fotos subidas por el usuario, manteniendo las muestras de `/samples/` a costo `$0` y activando `generateLocalXdogSketch` ante fallback.
+- **Incidencias / Causa raíz / Solución:**
+  - *Incidencia:* ESLint `react-hooks/set-state-in-effect` en `SketchLabShell.tsx` al invocar `buildSketchPipeline` síncronamente dentro de `useEffect`. *Solución:* Programación asíncrona mediante `Promise.resolve().then(...)` con bandera de cancelación `cancelled`.
+- **Pruebas realizadas:**
+  - `npm run build` (Next.js 16.5.0 Turbopack + TypeScript): 0 errores (ruta dinámica `/api/generate-sketch` compilada).
+  - `npm run lint` (ESLint): 0 errores.
+  - Auditoría de patrones prohibidos en `src/` (`NEXT_PUBLIC_.*KEY`, `AIza`, `sk-`): 0 coincidencias.

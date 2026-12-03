@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   getTranslations,
   Locale,
@@ -8,11 +8,22 @@ import {
   SketchLevel,
 } from "@/lib/i18n";
 import { KokoMascot, MiroMascot, PipoMascot } from "@/components/Mascots";
+import {
+  alignSketchToSource,
+  computeImageHash,
+  generateLocalXdogSketch,
+  getCachedSketch,
+  prepareSquareSource,
+  resolveSampleSketchUrl,
+  SampleKey,
+  setCachedSketch,
+} from "@/lib/imageUtils";
 
 export type AppView = "capture" | "level" | "studio" | "print";
+export type SketchEngine = "sample" | "ai" | "xdog";
 
 interface SampleOption {
-  id: "dog" | "apple" | "boat";
+  id: SampleKey;
   src: string;
 }
 
@@ -27,8 +38,17 @@ export default function SketchLabShell() {
   const [view, setView] = useState<AppView>("capture");
   const [level, setLevel] = useState<SketchLevel>(1);
   const [paperSize, setPaperSize] = useState<PaperSize>("letter");
+
   const [sourceUrl, setSourceUrl] = useState<string>("/samples/dog_in.jpg");
   const [sourceName, setSourceName] = useState<string>("dog_in.jpg");
+  const [activeSampleKey, setActiveSampleKey] = useState<SampleKey | null>("dog");
+
+  const [alignedSourceUrl, setAlignedSourceUrl] = useState<string>("");
+  const [sketchUrl, setSketchUrl] = useState<string>("");
+  const [sketchEngine, setSketchEngine] = useState<SketchEngine>("sample");
+  const [fromCache, setFromCache] = useState<boolean>(false);
+  const [isGenerating, setIsGenerating] = useState<boolean>(false);
+
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [mobileSheetExpanded, setMobileSheetExpanded] = useState<boolean>(false);
@@ -36,6 +56,111 @@ export default function SketchLabShell() {
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const t = getTranslations(locale);
+
+  const buildSketchPipeline = useCallback(
+    async (rawSrc: string, targetLevel: SketchLevel, sampleKey: SampleKey | null) => {
+      setIsGenerating(true);
+      setUploadError(null);
+      setFromCache(false);
+
+      try {
+        const squareSource = await prepareSquareSource(rawSrc, 1024);
+        setAlignedSourceUrl(squareSource);
+
+        const hash = computeImageHash(squareSource);
+        const cached = getCachedSketch(hash, targetLevel);
+        if (cached) {
+          setSketchUrl(cached);
+          setFromCache(true);
+          setIsGenerating(false);
+          return;
+        }
+
+        // 1. Predefined samples ($0 cost, no API call)
+        if (sampleKey) {
+          const sampleSketchUrl = await resolveSampleSketchUrl(sampleKey, targetLevel);
+          if (sampleSketchUrl) {
+            const aligned = await alignSketchToSource(squareSource, sampleSketchUrl, 1024);
+            setCachedSketch(hash, targetLevel, aligned);
+            setSketchUrl(aligned);
+            setSketchEngine("sample");
+            setIsGenerating(false);
+            return;
+          }
+          const localSampleSketch = await generateLocalXdogSketch(squareSource, targetLevel, 1024);
+          setCachedSketch(hash, targetLevel, localSampleSketch);
+          setSketchUrl(localSampleSketch);
+          setSketchEngine("xdog");
+          setIsGenerating(false);
+          return;
+        }
+
+        // 2. User-uploaded photo -> call shielded /api/generate-sketch
+        let usedAi = false;
+        try {
+          const res = await fetch("/api/generate-sketch", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              imageBase64: squareSource,
+              level: targetLevel,
+            }),
+          });
+
+          if (res.status === 429) {
+            setUploadError(t.errors.rateLimited);
+          } else if (res.ok) {
+            const data = (await res.json()) as {
+              fallback?: boolean;
+              sketchBase64?: string;
+            };
+            if (!data.fallback && data.sketchBase64) {
+              const aligned = await alignSketchToSource(
+                squareSource,
+                data.sketchBase64,
+                1024
+              );
+              setCachedSketch(hash, targetLevel, aligned);
+              setSketchUrl(aligned);
+              setSketchEngine("ai");
+              usedAi = true;
+            }
+          }
+        } catch {
+          // Graceful fallback to local XDoG
+        }
+
+        if (!usedAi) {
+          const localSketch = await generateLocalXdogSketch(
+            squareSource,
+            targetLevel,
+            1024
+          );
+          setCachedSketch(hash, targetLevel, localSketch);
+          setSketchUrl(localSketch);
+          setSketchEngine("xdog");
+        }
+      } catch {
+        setUploadError(t.errors.processingFailed);
+      } finally {
+        setIsGenerating(false);
+      }
+    },
+    [t.errors.processingFailed, t.errors.rateLimited]
+  );
+
+  useEffect(() => {
+    if (view !== "studio" && view !== "print") return;
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (!cancelled) {
+        void buildSketchPipeline(sourceUrl, level, activeSampleKey);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [view, sourceUrl, level, activeSampleKey, buildSketchPipeline]);
 
   const handleFile = (file: File) => {
     setUploadError(null);
@@ -51,6 +176,7 @@ export default function SketchLabShell() {
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === "string") {
+        setActiveSampleKey(null);
         setSourceUrl(reader.result);
         setSourceName(file.name);
         setView("level");
@@ -77,6 +203,7 @@ export default function SketchLabShell() {
 
   const handleSampleSelect = (sample: SampleOption) => {
     setUploadError(null);
+    setActiveSampleKey(sample.id);
     setSourceUrl(sample.src);
     setSourceName(sample.id);
     setView("level");
@@ -93,6 +220,14 @@ export default function SketchLabShell() {
     if (id === "apple") return t.actions.sampleApple;
     return t.actions.sampleBoat;
   };
+
+  const getEngineBadgeLabel = () => {
+    if (sketchEngine === "ai") return t.canvas.engineAi;
+    if (sketchEngine === "sample") return t.canvas.engineSample;
+    return t.canvas.engineXdog;
+  };
+
+  const displaySketch = sketchUrl || alignedSourceUrl || sourceUrl;
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FFFDF7] text-[#1E293B] overflow-x-hidden">
@@ -340,34 +475,49 @@ export default function SketchLabShell() {
           </section>
         )}
 
-        {/* VIEW 3: ESTUDIO INTERACTIVO
-            Mobile (<768px): 1 column, fixed/sticky canvas on top + thumb-accessible bottom sheet/controls
-            Desktop (>=1024px): 2-column panoramic grid side by side */}
+        {/* VIEW 3: ESTUDIO INTERACTIVO */}
         {view === "studio" && (
           <section className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-5 items-start">
-            {/* Canvas Column — Sticky on Mobile Top, Left Column on Desktop */}
             <div className="w-full sticky top-2 z-20 lg:static wagzak-card rounded-2xl p-3 sm:p-4">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <h2 className="text-sm sm:text-base font-black">
                   {t.canvas.sketchTitle}
                 </h2>
-                <span className="text-xs font-bold px-2.5 py-1 rounded-lg bg-[#E0F2FE] border border-[#1E293B]">
-                  {t.levels[level].badge} · {t.levels[level].name}
-                </span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-lg bg-[#DCFCE7] border border-[#1E293B]">
+                    {getEngineBadgeLabel()}
+                  </span>
+                  {fromCache && (
+                    <span className="text-xs font-bold px-2 py-0.5 rounded-lg bg-[#FEF3C7] border border-[#1E293B]">
+                      {t.canvas.cachedBadge}
+                    </span>
+                  )}
+                  <span className="text-xs font-bold px-2 py-0.5 rounded-lg bg-[#E0F2FE] border border-[#1E293B]">
+                    {t.levels[level].badge}
+                  </span>
+                </div>
               </div>
-              <div className="w-full max-h-[42vh] sm:max-h-[55vh] lg:max-h-none aspect-square mx-auto bg-white border-2 border-[#1E293B] rounded-xl flex items-center justify-center overflow-hidden">
+
+              <div className="relative w-full max-h-[42vh] sm:max-h-[55vh] lg:max-h-none aspect-square mx-auto bg-white border-2 border-[#1E293B] rounded-xl flex items-center justify-center overflow-hidden">
                 <img
-                  src={sourceUrl}
+                  src={displaySketch}
                   alt={sourceName}
                   className="w-full h-full object-contain"
                 />
+                {isGenerating && (
+                  <div className="absolute inset-0 bg-white/80 flex items-center justify-center">
+                    <span className="wagzak-card px-4 py-2 rounded-xl text-sm font-black">
+                      {t.actions.generating}
+                    </span>
+                  </div>
+                )}
               </div>
+
               <p className="text-xs text-[#475569] mt-2 text-center">
                 {t.canvas.loupeHint}
               </p>
             </div>
 
-            {/* Controls & Color Panel — Thumb-Accessible Bottom Panel on Mobile, Right Column on Desktop */}
             <div className="w-full wagzak-card rounded-2xl p-4 sm:p-5 flex flex-col gap-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
@@ -391,6 +541,15 @@ export default function SketchLabShell() {
                     : t.actions.openInspector}
                 </button>
               </div>
+
+              {uploadError && (
+                <div
+                  role="alert"
+                  className="rounded-xl border-2 border-[#1E293B] bg-[#FEF3C7] text-[#92400E] px-3 py-2 text-xs font-bold"
+                >
+                  {uploadError}
+                </div>
+              )}
 
               <div
                 className={`${
@@ -477,7 +636,7 @@ export default function SketchLabShell() {
 
               <div className="w-full aspect-square max-h-[420px] mx-auto bg-white border-2 border-[#1E293B] rounded-xl flex items-center justify-center overflow-hidden">
                 <img
-                  src={sourceUrl}
+                  src={displaySketch}
                   alt={sourceName}
                   className="w-full h-full object-contain"
                 />
