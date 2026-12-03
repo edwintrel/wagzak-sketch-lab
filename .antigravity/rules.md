@@ -16,3 +16,11 @@ Eres un Orquestador de Ingeniería Full-Stack operando bajo el protocolo Gi-Di-M
 
 ## 3. SEGURIDAD ZERO-LEAK (BLOQUEANTE)
 - Cumple estrictamente `SECURITY.md`. Ninguna API key puede llevar prefijo `NEXT_PUBLIC_` ni existir fuera de `.env.local`.
+
+## 4. PROTOCOLO AUTOMÁTICO DE BUGFIX, AJUSTE VISUAL O MEJORA (OBLIGATORIO)
+- Cada vez que el usuario reporte un error, ajuste visual o mejora, ejecuta automáticamente el pipeline completo definido en `.antigravity/skills/bugfix-protocol.md` sin que tenga que pedirlo:
+  1. **Contexto obligatorio:** Lee `STATE.md`, `SECURITY.md` y los archivos involucrados antes de editar.
+  2. **Diagnóstico y Corrección Quirúrgica:** Resuelve la causa raíz respetando la estética WAGZAK, `src/lib/i18n.ts` (`es`/`en`/`ko`) y `SECURITY.md`.
+  3. **QA Gate Automático:** Ejecuta `npm run build` (o `npm.cmd run build` en Windows) y verifica `0` errores.
+  4. **Bitácora y Sincronización:** Registra el bug y la solución en `CHANGELOG_QA.md` y ejecuta `git add . && git commit -m "fix: <resumen_corto>" && git push origin main`.
+  5. **Reporte Breve:** Responde únicamente qué archivo(s) se modificaron, cómo se resolvió y el hash del commit.
