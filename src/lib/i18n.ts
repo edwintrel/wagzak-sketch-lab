@@ -112,10 +112,12 @@ export interface TranslationDict {
     paperLetter: string;
     paperA4: string;
     sheetHeader: string;
+    brandDemoBy: string;
     artistLabel: string;
     dateLabel: string;
     levelLabel: string;
     paletteTitle: string;
+    paletteEmpty: string;
     steamBoxTitle: string;
     footerNote: string;
   };
@@ -260,10 +262,12 @@ export const translations: Record<Locale, TranslationDict> = {
       paperLetter: "Carta (Letter)",
       paperA4: "A4",
       sheetHeader: "WAGZAK Sketch-Lab · Hoja de Práctica STEAM",
-      artistLabel: "Artista:",
+      brandDemoBy: "Concept Demo by Edwin Trejo",
+      artistLabel: "Nombre:",
       dateLabel: "Fecha:",
       levelLabel: "Nivel:",
-      paletteTitle: "Colores del Proyecto",
+      paletteTitle: "Paleta de Referencia Muestreada",
+      paletteEmpty: "Explora el dibujo con la Lupa Mágica para agregar colores.",
       steamBoxTitle: "Desafío STEAM",
       footerNote: "Calibrado 1:1 · Impresión exacta a 1 página",
     },
@@ -406,10 +410,12 @@ export const translations: Record<Locale, TranslationDict> = {
       paperLetter: "Letter",
       paperA4: "A4",
       sheetHeader: "WAGZAK Sketch-Lab · STEAM Practice Sheet",
-      artistLabel: "Artist:",
+      brandDemoBy: "Concept Demo by Edwin Trejo",
+      artistLabel: "Name:",
       dateLabel: "Date:",
       levelLabel: "Level:",
-      paletteTitle: "Project Colors",
+      paletteTitle: "Sampled Reference Palette",
+      paletteEmpty: "Explore the sketch with the Magic Loupe to collect colors.",
       steamBoxTitle: "STEAM Challenge",
       footerNote: "1:1 Calibrated · Exact single-page print",
     },
@@ -552,10 +558,12 @@ export const translations: Record<Locale, TranslationDict> = {
       paperLetter: "레터 (Letter)",
       paperA4: "A4",
       sheetHeader: "WAGZAK 스케치 랩 · STEAM 실습 활동지",
-      artistLabel: "작가:",
+      brandDemoBy: "Concept Demo by Edwin Trejo",
+      artistLabel: "이름:",
       dateLabel: "날짜:",
       levelLabel: "레벨:",
-      paletteTitle: "프로젝트 색상",
+      paletteTitle: "추출된 참조 색상 팔레트",
+      paletteEmpty: "매직 돋보기로 스케치를 탐색하여 색상을 추가하세요.",
       steamBoxTitle: "STEAM 챌린지",
       footerNote: "1:1 보정 · 1페이지 정확한 인쇄",
     },

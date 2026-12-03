@@ -9,6 +9,7 @@ import {
 } from "@/lib/i18n";
 import { KokoMascot, MiroMascot, PipoMascot } from "@/components/Mascots";
 import MagicLoupe, { speakColorName } from "@/components/MagicLoupe";
+import PrintSheet from "@/components/PrintSheet";
 import { ColorAnalysisResult } from "@/lib/colorMath";
 import {
   alignSketchToSource,
@@ -56,6 +57,7 @@ export default function SketchLabShell() {
   const [mobileSheetExpanded, setMobileSheetExpanded] = useState<boolean>(true);
   const [voiceEnabled, setVoiceEnabled] = useState<boolean>(true);
   const [sampledColor, setSampledColor] = useState<ColorAnalysisResult | null>(null);
+  const [sampledPalette, setSampledPalette] = useState<ColorAnalysisResult[]>([]);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const t = getTranslations(locale);
@@ -512,6 +514,12 @@ export default function SketchLabShell() {
                 onColorSampled={(res) => {
                   setSampledColor(res);
                   setMobileSheetExpanded(true);
+                  setSampledPalette((prev) => {
+                    const filtered = prev.filter(
+                      (item) => item.colorKey !== res.colorKey
+                    );
+                    return [res, ...filtered].slice(0, 6);
+                  });
                 }}
               />
 
@@ -756,67 +764,15 @@ export default function SketchLabShell() {
 
         {/* VIEW 4: VISTA PREVIA DE IMPRESIÓN */}
         {view === "print" && (
-          <section className="flex flex-col gap-5">
-            <div className="wagzak-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-extrabold">
-                  {t.print.paperSizeLabel}:
-                </span>
-                {(["letter", "a4"] as PaperSize[]).map((size) => (
-                  <button
-                    key={size}
-                    type="button"
-                    onClick={() => setPaperSize(size)}
-                    className={`wagzak-btn px-3 py-1.5 rounded-lg text-xs font-extrabold cursor-pointer ${
-                      paperSize === size ? "bg-[#38BDF8]" : "bg-white"
-                    }`}
-                  >
-                    {size === "letter" ? t.print.paperLetter : t.print.paperA4}
-                  </button>
-                ))}
-              </div>
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="wagzak-btn bg-[#34D399] px-5 py-2 rounded-xl text-sm font-extrabold cursor-pointer"
-              >
-                {t.actions.printSheet}
-              </button>
-            </div>
-
-            <div className="print-sheet wagzak-card rounded-2xl p-6 bg-white flex flex-col justify-between gap-4 max-w-3xl mx-auto w-full">
-              <div className="flex items-center justify-between border-b-2 border-[#1E293B] pb-3">
-                <div>
-                  <h2 className="text-lg font-black">{t.print.sheetHeader}</h2>
-                  <p className="text-xs text-[#475569]">
-                    {t.print.levelLabel} {t.levels[level].badge} ·{" "}
-                    {t.levels[level].name}
-                  </p>
-                </div>
-                {renderMascot(level, 48)}
-              </div>
-
-              <div className="w-full aspect-square max-h-[420px] mx-auto bg-white border-2 border-[#1E293B] rounded-xl flex items-center justify-center overflow-hidden">
-                <img
-                  src={displaySketch}
-                  alt={sourceName}
-                  className="w-full h-full object-contain"
-                />
-              </div>
-
-              <div className="rounded-xl border-2 border-[#1E293B] bg-[#FFFDF7] p-3">
-                <p className="text-xs font-extrabold">{t.print.steamBoxTitle}</p>
-                <p className="text-xs text-[#334155] mt-1">
-                  {t.levels[level].steamChallenge}
-                </p>
-              </div>
-
-              <div className="flex items-center justify-between text-xs text-[#475569] border-t border-[#CBD5E1] pt-2">
-                <span>{t.print.footerNote}</span>
-                <span>{paperSize.toUpperCase()}</span>
-              </div>
-            </div>
-          </section>
+          <PrintSheet
+            paperSize={paperSize}
+            onPaperSizeChange={setPaperSize}
+            level={level}
+            sketchSrc={displaySketch}
+            altText={sourceName}
+            sampledPalette={sampledPalette}
+            t={t}
+          />
         )}
       </main>
     </div>

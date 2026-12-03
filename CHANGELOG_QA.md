@@ -75,3 +75,14 @@
   - `npm run build` (Next.js 16.5.0 Turbopack + TypeScript): 0 errores.
   - `npm run lint` (ESLint): 0 errores (4 avisos informativos `@next/next/no-img-element`).
   - Auditoría de patrones prohibidos en `src/`: 0 coincidencias.
+
+## [T7] — 2026-12-02 — Hoja Imprimible Calibrada a 1 Página Exacta (Carta / A4)
+- **Estado:** Aprobado (QA Gate OK).
+- **Acciones realizadas:**
+  - Creado [src/components/PrintSheet.tsx](file:///src/components/PrintSheet.tsx) con selector de formato (`Carta / Letter` y `A4`), inyección dinámica de `<style id="dynamic-page-style">` (`@page { size: letter|A4 portrait; margin: 10mm; }`), encabezado WAGZAK Sketch-Lab (`Concept Demo by Edwin Trejo`), nivel activo, campos traducidos (`Nombre`, `Fecha`), lienzo central en alto contraste y paleta muestreada + reto STEAM al pie.
+  - Configuradas reglas `@media print` en [src/app/globals.css](file:///src/app/globals.css) ocultando la UI web (`.no-print`, `header`, `nav`) y forzando `.print-sheet` a `height: calc(100vh - 2mm); max-height: 100%; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;`.
+  - Integrado `PrintSheet` y acumulación de paleta muestreada (`sampledPalette`) en [src/components/SketchLabShell.tsx](file:///src/components/SketchLabShell.tsx).
+- **Pruebas realizadas:**
+  - `npm run build` (Next.js 16.5.0 Turbopack + TypeScript): 0 errores.
+  - `npm run lint` (ESLint): 0 errores (4 avisos informativos `@next/next/no-img-element`).
+  - Auditoría de patrones prohibidos en `src/`: 0 coincidencias.
